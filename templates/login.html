@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — TaskFlow</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body class="auth-body">
+
+  <!-- ══════════════════════════════════════════════════
+       SPLIT SCREEN WRAPPER
+  ══════════════════════════════════════════════════ -->
+  <div class="auth-split">
+
+
+    <!-- ── LEFT BRANDING PANEL ───────────────────────── -->
+    <div class="auth-panel-left">
+
+      <!-- Decorative background blobs -->
+      <div class="auth-blob auth-blob--1"></div>
+      <div class="auth-blob auth-blob--2"></div>
+      <div class="auth-blob auth-blob--3"></div>
+
+      <!-- Content sits above blobs -->
+      <div class="auth-panel-left-content">
+
+        <!-- Logo -->
+        <a href="{{ url_for('homepage') }}" class="auth-brand">
+          <div class="auth-brand-icon">
+            <i class="ti ti-bolt"></i>
+          </div>
+          <span class="auth-brand-name">TaskFlow</span>
+        </a>
+
+        <!-- Headline -->
+        <div class="auth-panel-hero">
+          <h1 class="auth-panel-headline">
+            Your tasks.<br/>
+            Your focus.<br/>
+            Your flow.
+          </h1>
+          <p class="auth-panel-body">
+            TaskFlow helps you organise your work, track progress across projects,
+            and stay on top of every deadline — all in one clean space.
+          </p>
+        </div>
+
+        <!-- Feature Pills -->
+        <div class="auth-features">
+          <div class="auth-feature-pill">
+            <i class="ti ti-layout-kanban"></i>
+            <span>Workspace organisation</span>
+          </div>
+          <div class="auth-feature-pill">
+            <i class="ti ti-circle-check"></i>
+            <span>Priority & deadline tracking</span>
+          </div>
+          <div class="auth-feature-pill">
+            <i class="ti ti-moon"></i>
+            <span>Dark &amp; light mode</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- ── END LEFT PANEL ────────────────────────────── -->
+
+
+    <!-- ── RIGHT FORM PANEL ──────────────────────────── -->
+    <div class="auth-panel-right">
+
+      <!-- Theme toggle (top-right corner) -->
+      <button class="auth-theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="ti ti-moon" id="themeIcon"></i>
+      </button>
+
+      <div class="auth-form-wrapper">
+
+        <!-- Card -->
+        <div class="auth-card">
+
+          <!-- Card Header -->
+          <div class="auth-card-header">
+            <h2 class="auth-card-title">Welcome back</h2>
+            <p class="auth-card-subtitle">Sign in to pick up right where you left off.</p>
+          </div>
+
+          <!-- Flash Messages -->
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="auth-flashes">
+                {% for category, message in messages %}
+                  <div class="flash flash-{{ category }}">
+                    <i class="ti ti-info-circle"></i>
+                    <span>{{ message }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <!-- Login Form -->
+          <form action="{{ url_for('login') }}" method="POST" novalidate>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email address</label>
+              <div class="input-icon-wrap">
+                <i class="ti ti-mail input-icon"></i>
+                <input
+                  class="form-control form-control--icon"
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row">
+                <label class="form-label" for="password">Password</label>
+                <!-- <a href="#" class="form-label-link">Forgot password?</a> -->
+              </div>
+              <div class="input-icon-wrap">
+                <i class="ti ti-lock input-icon"></i>
+                <input
+                  class="form-control form-control--icon"
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="ti ti-login"></i>
+              <a href="{{ url_for('workspace') }}">Sign in</a>
+            </button>
+
+          </form>
+
+          <!-- Divider -->
+          <div class="divider-text">or</div>
+
+          <!-- Register Link -->
+          <p class="auth-switch">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create one free</a>
+          </p>
+
+        </div>
+        <!-- END CARD -->
+
+      </div>
+    </div>
+    <!-- ── END RIGHT PANEL ───────────────────────────── -->
+
+  </div>
+  <!-- END SPLIT SCREEN -->
+
+
+  <!-- Theme toggle script (standalone — no base.html) -->
+  <script>
+    const toggle   = document.getElementById('themeToggle');
+    const icon     = document.getElementById('themeIcon');
+    const htmlEl   = document.documentElement;
+    const saved    = localStorage.getItem('tf-theme') || 'light';
+
+    htmlEl.setAttribute('data-theme', saved);
+    icon.className = saved === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+
+    toggle.addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      localStorage.setItem('tf-theme', next);
+      icon.className = next === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    });
+  </script>
+
+</body>
+</html>

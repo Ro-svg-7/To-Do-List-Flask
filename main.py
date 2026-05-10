@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Boolean, select
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_login import LoginManager, UserMixin
+from flask_login import LoginManager, UserMixin, logout_user, login_user
 
 app = Flask(__name__)
 app.secret_key = 'my-secret-keyy'
@@ -20,8 +20,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite3'
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
-class Users(db.Model, UserMixin):
-    def __init__(self, email, name, password):
+class User(db.Model, UserMixin):
+    def __init__(self, email:str, name:str, password:str):
         self.email = email
         self.name = name
         self.password = password
@@ -47,7 +47,7 @@ class Workspace(db.Model):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey('users.id'))
 
     #Relationships
-    user = relationship("Users", back_populates="workspaces")
+    user = relationship("User", back_populates="workspaces")
     tasks = relationship("Task", back_populates="workspace", cascade="all, delete")
 
 class Task(db.Model):
@@ -65,12 +65,12 @@ class Task(db.Model):
 
     #Relationships
     workspace = relationship("Workspace", back_populates="tasks")
-    user = relationship("Users", back_populates="tasks")
+    user = relationship("User", back_populates="tasks")
 
 @login_manager.user_loader
 def load_user(user_id):
      return db.session.execute(
-          db.select(Users).where(Users.id == user_id)
+          db.select(User).where(User.id == user_id)
      ).scalar()
 
 with app.app_context():
@@ -92,7 +92,7 @@ def register():
             password = request.form.get("password", "")
 
             existing_user = db.session.execute(
-                  select(Users).where(Users.email == email)
+                  select(User).where(User.email == email)
             ).scalar()
 
             if existing_user:
@@ -101,12 +101,14 @@ def register():
     
             hashed_password = generate_password_hash(password)
 
-            new_user = Users(
+            new_user = User(
                 email=email,
                 name=name,
                 password=hashed_password)
             db.session.add(new_user)
             db.session.commit()
+
+            login_user(new_user)
 
             return redirect(url_for('homepage'))
         return render_template('register.html')
@@ -118,7 +120,7 @@ def login():
             password = request.form.get("password", "")
             
             user = db.session.execute(
-                 select(Users).where(Users.email == email)
+                 select(User).where(User.email == email)
             ).scalar()
 
             if not user:
@@ -129,7 +131,13 @@ def login():
                  flash("Wrong Password", "error")
                  return redirect(url_for('login'))
         
+            login_user(user)
         return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+     logout_user()
+     return redirect(url_for('login'))
 
 @app.route('/new-task')
 def new_task():

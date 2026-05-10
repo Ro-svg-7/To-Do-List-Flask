@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}New Task — TaskFlow{% endblock %}
+{% block page_title %}New Task{% endblock %}
+
+{% block content %}
+
+<!-- ── PAGE HEADER ───────────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h2 class="page-header-title">Create a Task</h2>
+    <p class="page-header-sub">Add a new task and assign it to a workspace.</p>
+  </div>
+  <a href="{{ url_for('homepage') }}" class="btn btn-secondary">
+    <i class="ti ti-arrow-left"></i> Back
+  </a>
+</div>
+
+
+<!-- ── CENTERED FORM CARD ────────────────────────────── -->
+<div class="form-page-wrap">
+  <div class="card form-card">
+
+    <!-- Card icon header -->
+    <div class="form-card-icon-header">
+      <div class="stat-card-icon blue">
+        <i class="ti ti-circle-plus"></i>
+      </div>
+      <div>
+        <p class="card-title">Task Details</p>
+        <p class="card-subtitle">Define what needs to be done, when, and how urgently.</p>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container" style="padding: 0 0 1rem 0;">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <i class="ti ti-info-circle"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()">
+                <i class="ti ti-x"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Form -->
+    <form action="{{ url_for('new_task') }}" method="POST" novalidate>
+
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label" for="title">Task Title</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-subtask input-icon"></i>
+          <input
+            class="form-control form-control--icon"
+            type="text"
+            id="title"
+            name="title"
+            placeholder="e.g. Write landing page copy…"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Description <span class="form-label-optional">(optional)</span></label>
+        <textarea
+          class="form-control"
+          id="description"
+          name="description"
+          placeholder="Add any extra context, notes, or acceptance criteria."
+          rows="3"
+        ></textarea>
+      </div>
+
+      <!-- Two-col row: Deadline + Priority -->
+      <div class="form-row-2">
+
+        <div class="form-group">
+          <label class="form-label" for="deadline">Deadline</label>
+          <div class="input-icon-wrap">
+            <i class="ti ti-calendar-event input-icon"></i>
+            <input
+              class="form-control form-control--icon"
+              type="date"
+              id="deadline"
+              name="deadline"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="priority">Priority</label>
+          <div class="input-icon-wrap">
+            <i class="ti ti-flag input-icon"></i>
+            <select class="form-control form-control--icon" id="priority" name="priority">
+              <option value="0">Low</option>
+              <option value="1" selected>Medium</option>
+              <option value="2">High</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Workspace -->
+      <div class="form-group">
+        <label class="form-label" for="workspace_id">Workspace</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-folders input-icon"></i>
+          <select class="form-control form-control--icon" id="workspace_id" name="workspace_id" required>
+            <option value="" disabled selected>Select a workspace…</option>
+            {% for workspace in workspaces %}
+              <option value="{{ workspace.id }}">{{ workspace.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <p class="form-hint">
+          No workspaces yet?
+          <a href="{{ url_for('new_workspace') }}">Create one first.</a>
+        </p>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{{ url_for('homepage') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="ti ti-circle-plus"></i> Create Task
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

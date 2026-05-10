@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Boolean, select
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_login import LoginManager, UserMixin, logout_user, login_user
+from flask_login import LoginManager, UserMixin, logout_user, login_user, current_user, login_required
 
 app = Flask(__name__)
 app.secret_key = 'my-secret-keyy'
@@ -37,6 +37,11 @@ class User(db.Model, UserMixin):
     tasks = relationship("Task", back_populates="user", cascade="all, delete")
 
 class Workspace(db.Model):
+
+    def __init__(self, name:str, description:str, user:User):
+        self.name = name
+        self.description = description
+        self.user = user
     __tablename__ = 'workspaces'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -80,9 +85,27 @@ with app.app_context():
 def homepage():
      return render_template('index.html')
 
-@app.route('/workspace')
+@app.route('/workspace', methods=["GET","POST"])
+@login_required
 def workspace():
-     return "workspace"
+    if request.method == "POST":
+        name = request.form.get("name","")
+        description = request.form.get("description", "")
+
+        if not name:
+            flash("Workspace name is required", "error")
+            return redirect(url_for('new_workspace'))
+        
+        user = current_user
+        workspace = Workspace(name=name, description=description, user=current_user) #type:ignore
+        db.session.add(workspace)
+        db.session.commit()
+        flash("Workspace created successfully", "success")
+        return redirect(url_for('workspace'))
+
+    workspaces = current_user.workspaces
+
+    return render_template('workspace.html', workspaces=workspaces)
 
 @app.route('/register', methods=["GET", "POST"])
 def register():
@@ -132,6 +155,7 @@ def login():
                  return redirect(url_for('login'))
         
             login_user(user)
+            return redirect(url_for('workspace'))
         return render_template('login.html')
 
 @app.route('/logout')
@@ -143,9 +167,30 @@ def logout():
 def new_task():
         return render_template('new-task.html')
 
-@app.route('/new-workspace')
+@app.route('/new-workspace', methods=["GET","POST"])
+@login_required
 def new_workspace():
-        return render_template('new-workspace.html')
+    if request.method == "POST":
+        name=request.form.get("name", "")
+        description=request.form.get("description","")
+
+        if not name:
+            flash("Workspace name is required", "error")
+            return redirect(url_for('new_workspace'))
+
+        workspace = Workspace(
+            name=name,
+            description=description,
+            user=current_user  #type:ignore
+            )
+        
+        db.session.add(workspace)
+        db.session.commit()
+        flash("Workspace created successfully", "success")
+
+        return redirect(url_for('workspace'))   
+
+    return render_template('new-workspace.html')
 
 if __name__ == "__main__":
       app.run(debug=True)

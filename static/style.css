@@ -1639,3 +1639,67 @@ tbody td {
     padding:     2rem 1rem;
   }
 }
+
+
+/* ─────────────────────────────────────────────────────
+   30. WORKSPACE CARD — ACCENT COLOUR VARIANTS
+───────────────────────────────────────────────────── */
+.ws-accent--1 { background: rgba(136,162,255,0.18); color: var(--c-sat-blue);   }
+.ws-accent--2 { background: rgba(171,157,255,0.20); color: var(--c-violet);     }
+.ws-accent--3 { background: rgba(227,252,135,0.28); color: #5a7a00;             }
+.ws-accent--0 { background: rgba(255,178,255,0.22); color: #8a0090;             }
+
+[data-theme="dark"] .ws-accent--3 { color: var(--c-neon-green); }
+[data-theme="dark"] .ws-accent--0 { color: var(--c-pink);       }
+
+
+/* ─────────────────────────────────────────────────────
+   31. FORM PAGES — CENTERED CARD LAYOUT
+───────────────────────────────────────────────────── */
+.form-page-wrap {
+  display:         flex;
+  justify-content: center;
+}
+
+.form-card {
+  width:     100%;
+  max-width: 640px;
+}
+
+/* Icon + title row at top of form card */
+.form-card-icon-header {
+  display:     flex;
+  align-items: center;
+  gap:         1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Two-column form row */
+.form-row-2 {
+  display:               grid;
+  grid-template-columns: 1fr 1fr;
+  gap:                   1rem;
+}
+
+@media (max-width: 520px) {
+  .form-row-2 { grid-template-columns: 1fr; }
+}
+
+/* Form action buttons row */
+.form-actions {
+  display:         flex;
+  align-items:     center;
+  justify-content: flex-end;
+  gap:             0.75rem;
+  margin-top:      1.5rem;
+  padding-top:     1.25rem;
+  border-top:      1px solid var(--border);
+}
+
+/* Optional label tag */
+.form-label-optional {
+  font-size:   0.75rem;
+  color:       var(--text-muted);
+  font-weight: 400;
+  margin-left: 4px;
+}

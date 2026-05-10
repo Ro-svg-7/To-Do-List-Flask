@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}New Workspace — TaskFlow{% endblock %}
+{% block page_title %}New Workspace{% endblock %}
+
+{% block content %}
+
+<!-- ── PAGE HEADER ───────────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h2 class="page-header-title">Create a Workspace</h2>
+    <p class="page-header-sub">Group related tasks together under one focused space.</p>
+  </div>
+  <a href="{{ url_for('workspace') }}" class="btn btn-secondary">
+    <i class="ti ti-arrow-left"></i> Back
+  </a>
+</div>
+
+
+<!-- ── CENTERED FORM CARD ────────────────────────────── -->
+<div class="form-page-wrap">
+  <div class="card form-card">
+
+    <!-- Card icon header -->
+    <div class="form-card-icon-header">
+      <div class="stat-card-icon violet">
+        <i class="ti ti-folder-plus"></i>
+      </div>
+      <div>
+        <p class="card-title">Workspace Details</p>
+        <p class="card-subtitle">Fill in the info below to set up your new workspace.</p>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container" style="padding: 0 0 1rem 0;">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <i class="ti ti-info-circle"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()">
+                <i class="ti ti-x"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Form -->
+    <form action="{{ url_for('new_workspace') }}" method="POST" novalidate>
+
+      <div class="form-group">
+        <label class="form-label" for="name">Workspace Name</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-folder input-icon"></i>
+          <input
+            class="form-control form-control--icon"
+            type="text"
+            id="name"
+            name="name"
+            placeholder="e.g. Product Design, Q3 Launch…"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          class="form-control"
+          id="description"
+          name="description"
+          placeholder="What is this workspace for? Give it a short, clear purpose."
+          rows="4"
+          required
+        ></textarea>
+        <p class="form-hint">Keep it short — one sentence is perfect.</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{{ url_for('workspace') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="ti ti-folder-plus"></i> Create Workspace
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

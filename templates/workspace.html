@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Workspaces — TaskFlow{% endblock %}
+{% block page_title %}Workspaces{% endblock %}
+
+{% block content %}
+
+<!-- ── PAGE HEADER ───────────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h2 class="page-header-title">Your Workspaces</h2>
+    <p class="page-header-sub">Organise your tasks by project, team, or context.</p>
+  </div>
+  <a href="{{ url_for('new_workspace') }}" class="btn btn-primary">
+    <i class="ti ti-folder-plus"></i> New Workspace
+  </a>
+</div>
+
+
+<!-- ── WORKSPACE GRID OR EMPTY STATE ─────────────────── -->
+{% if workspaces %}
+
+  <div class="grid-3">
+    {% for workspace in workspaces %}
+
+      <div class="workspace-card">
+
+        <!-- Top row: accent icon + badge -->
+        <div class="workspace-card-top">
+          <div class="workspace-card-accent ws-accent--{{ loop.index % 4 }}">
+            <i class="ti ti-folder"></i>
+          </div>
+          <span class="badge badge-blue">
+            {{ workspace.tasks | length }} task{{ workspace.tasks | length != 1 and 's' or '' }}
+          </span>
+        </div>
+
+        <!-- Name & description -->
+        <p class="workspace-card-name">{{ workspace.name }}</p>
+        <p class="workspace-card-desc">{{ workspace.description }}</p>
+
+        <!-- Footer: actions -->
+        <div class="workspace-card-footer">
+          <span><i class="ti ti-calendar-event"></i> Active</span>
+          <div style="display:flex; gap:6px;">
+            <a href="#" class="btn btn-secondary btn-sm">
+              <i class="ti ti-eye"></i> View
+            </a>
+            <a href="#" class="btn btn-danger btn-sm">
+              <i class="ti ti-trash"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    {% endfor %}
+  </div>
+
+{% else %}
+
+  <!-- ── EMPTY STATE ──────────────────────────────────── -->
+  <div class="empty-state">
+    <div class="empty-state-icon">
+      <i class="ti ti-folders"></i>
+    </div>
+    <p class="empty-state-title">No workspaces yet</p>
+    <p class="empty-state-desc">
+      Create your first workspace to start organising your tasks by project or area of focus.
+    </p>
+    <a href="{{ url_for('new_workspace') }}" class="btn btn-primary" style="margin-top:1.25rem;">
+      <i class="ti ti-folder-plus"></i> Create Workspace
+    </a>
+  </div>
+
+{% endif %}
+
+{% endblock %}

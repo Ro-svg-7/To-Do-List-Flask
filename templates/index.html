@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — TaskFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-text">
+    <h2 class="hero-greeting">Good Evening, Aarohi 👋</h2>
+    <p class="hero-sub">You have <strong>3 pending tasks</strong> today. Stay focused and keep moving.</p>
+  </div>
+  <a href="{{ url_for('new_task') }}" class="btn btn-primary">
+    <i class="ti ti-plus"></i> New Task
+  </a>
+</section>
+
+
+<!-- ── STATS GRID ────────────────────────────────────── -->
+<section class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-card-icon blue">
+      <i class="ti ti-clipboard-list"></i>
+    </div>
+    <div class="stat-card-body">
+      <p class="stat-card-value">12</p>
+      <p class="stat-card-label">Total Tasks</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-icon green">
+      <i class="ti ti-circle-check"></i>
+    </div>
+    <div class="stat-card-body">
+      <p class="stat-card-value">7</p>
+      <p class="stat-card-label">Completed</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-icon pink">
+      <i class="ti ti-clock-hour-4"></i>
+    </div>
+    <div class="stat-card-body">
+      <p class="stat-card-value">3</p>
+      <p class="stat-card-label">Pending</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card-icon violet">
+      <i class="ti ti-folders"></i>
+    </div>
+    <div class="stat-card-body">
+      <p class="stat-card-value">4</p>
+      <p class="stat-card-label">Workspaces</p>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ── RECENT TASKS + WORKSPACES ─────────────────────── -->
+<div class="dashboard-grid">
+
+  <!-- Recent Tasks -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Tasks</h3>
+        <p class="card-subtitle">Your latest 3 tasks</p>
+      </div>
+      <a href="{{ url_for('workspace') }}" class="btn btn-secondary btn-sm">View all</a>
+    </div>
+
+    <!-- Task Item -->
+    <div class="task-item">
+      <div class="task-item-left">
+        <button class="task-check" aria-label="Mark complete">
+          <i class="ti ti-circle"></i>
+        </button>
+      </div>
+      <div class="task-item-body">
+        <p class="task-item-title">Design homepage wireframes</p>
+        <p class="task-item-desc">Create low-fidelity mockups for the landing page</p>
+        <div class="task-item-meta">
+          <span><i class="ti ti-calendar"></i> May 14, 2026</span>
+          <span class="badge badge-high">High</span>
+          <span class="badge badge-pending">Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Item -->
+    <div class="task-item">
+      <div class="task-item-left">
+        <button class="task-check task-check--done" aria-label="Completed">
+          <i class="ti ti-circle-check"></i>
+        </button>
+      </div>
+      <div class="task-item-body">
+        <p class="task-item-title task-item-title--done">Set up Flask project structure</p>
+        <p class="task-item-desc">Initialize app, database, and folder layout</p>
+        <div class="task-item-meta">
+          <span><i class="ti ti-calendar"></i> May 10, 2026</span>
+          <span class="badge badge-low">Low</span>
+          <span class="badge badge-completed">Completed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Item -->
+    <div class="task-item">
+      <div class="task-item-left">
+        <button class="task-check" aria-label="Mark complete">
+          <i class="ti ti-circle"></i>
+        </button>
+      </div>
+      <div class="task-item-body">
+        <p class="task-item-title">Write API endpoints for tasks</p>
+        <p class="task-item-desc">Build CRUD routes and test with Postman</p>
+        <div class="task-item-meta">
+          <span><i class="ti ti-calendar"></i> May 16, 2026</span>
+          <span class="badge badge-medium">Medium</span>
+          <span class="badge badge-in-progress">In Progress</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- Workspaces -->
+  <section class="workspaces-panel">
+
+    <div class="card-header" style="margin-bottom: 1rem;">
+      <div>
+        <h3 class="card-title">Workspaces</h3>
+        <p class="card-subtitle">Your active projects</p>
+      </div>
+      <a href="{{ url_for('new_workspace') }}" class="btn btn-secondary btn-sm">
+        <i class="ti ti-plus"></i> New
+      </a>
+    </div>
+
+    <div class="workspace-card">
+      <div class="workspace-card-top">
+        <div class="workspace-card-accent" style="background: rgba(136,162,255,0.18);">
+          <i class="ti ti-code" style="color: var(--c-sat-blue);"></i>
+        </div>
+        <span class="badge badge-blue">5 tasks</span>
+      </div>
+      <p class="workspace-card-name">Development</p>
+      <p class="workspace-card-desc">Backend API, database models and Flask routes.</p>
+    </div>
+
+    <div class="workspace-card">
+      <div class="workspace-card-top">
+        <div class="workspace-card-accent" style="background: rgba(227,252,135,0.28);">
+          <i class="ti ti-brush" style="color: #5a7a00;"></i>
+        </div>
+        <span class="badge badge-green">3 tasks</span>
+      </div>
+      <p class="workspace-card-name">Design</p>
+      <p class="workspace-card-desc">UI mockups, color system and component library.</p>
+    </div>
+
+    <div class="workspace-card">
+      <div class="workspace-card-top">
+        <div class="workspace-card-accent" style="background: rgba(171,157,255,0.20);">
+          <i class="ti ti-speakerphone" style="color: var(--c-violet);"></i>
+        </div>
+        <span class="badge badge-violet">4 tasks</span>
+      </div>
+      <p class="workspace-card-name">Marketing</p>
+      <p class="workspace-card-desc">Launch plan, content writing and social strategy.</p>
+    </div>
+
+  </section>
+
+</div>
+<!-- END DASHBOARD GRID -->
+
+{% endblock %}

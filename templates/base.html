@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}TaskFlow{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+  <!-- Your Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand Logo -->
+    <a href="{{ url_for('homepage') }}" class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <i class="ti ti-bolt"></i>
+      </div>
+      <span class="sidebar-logo-text">TaskFlow</span>
+    </a>
+
+    <!-- Main Navigation -->
+    <p class="sidebar-section-label">Main</p>
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('homepage') }}"
+           class="{% if request.endpoint == 'homepage' %}active{% endif %}">
+          <i class="ti ti-layout-dashboard"></i>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('workspace') }}"
+           class="{% if request.endpoint == 'workspace' %}active{% endif %}">
+          <i class="ti ti-folders"></i>
+          Workspaces
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('new_task') }}"
+           class="{% if request.endpoint == 'new_task' %}active{% endif %}">
+          <i class="ti ti-circle-plus"></i>
+          New Task
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('new_workspace') }}"
+           class="{% if request.endpoint == 'new_workspace' %}active{% endif %}">
+          <i class="ti ti-folder-plus"></i>
+          New Workspace
+        </a>
+      </li>
+    </ul>
+
+    <!-- Account Navigation -->
+    <p class="sidebar-section-label">Account</p>
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#">
+          <i class="ti ti-settings"></i>
+          Settings
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('login') }}">
+          <i class="ti ti-logout"></i>
+          Sign Out
+        </a>
+      </li>
+    </ul>
+
+    <!-- Spacer pushes user card to bottom -->
+    <div class="sidebar-spacer"></div>
+
+    <!-- Logged-in User Card -->
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">
+        {{ current_user.name[0].upper() if current_user.is_authenticated else 'U' }}
+      </div>
+      <div class="sidebar-user-info">
+        <p class="sidebar-user-name">
+          {{ current_user.name if current_user.is_authenticated else 'Guest' }}
+        </p>
+        <p class="sidebar-user-email">
+          {{ current_user.email if current_user.is_authenticated else '—' }}
+        </p>
+      </div>
+    </div>
+
+  </aside>
+  <!-- END SIDEBAR -->
+
+
+  <!-- ════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ════════════════════════════════════════════════ -->
+  <div class="main-wrapper">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+
+      <div class="topbar-left">
+        <!-- Mobile hamburger -->
+        <button class="topbar-icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="ti ti-menu-2"></i>
+        </button>
+        <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Dark / Light toggle -->
+        <button class="topbar-icon-btn theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="ti ti-moon" id="themeIcon"></i>
+        </button>
+        <!-- Notifications -->
+        <button class="topbar-icon-btn" aria-label="Notifications">
+          <i class="ti ti-bell"></i>
+        </button>
+      </div>
+
+    </header>
+    <!-- END TOP BAR -->
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <i class="ti ti-info-circle"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">
+                <i class="ti ti-x"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+
+    <!-- Page Body -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+  <!-- END MAIN WRAPPER -->
+
+
+  <!-- ════════════════════════════════════════════════
+       SCRIPTS
+  ════════════════════════════════════════════════ -->
+  <script>
+    /* ── Theme toggle ── */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon   = document.getElementById('themeIcon');
+    const htmlEl      = document.documentElement;
+
+    // Apply saved theme on load
+    const savedTheme  = localStorage.getItem('tf-theme') || 'light';
+    htmlEl.setAttribute('data-theme', savedTheme);
+    themeIcon.className = savedTheme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+
+    themeToggle.addEventListener('click', () => {
+      const current = htmlEl.getAttribute('data-theme');
+      const next    = current === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      localStorage.setItem('tf-theme', next);
+      themeIcon.className = next === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    });
+
+    /* ── Mobile sidebar toggle ── */
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar       = document.getElementById('sidebar');
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+
+    /* ── Close sidebar when clicking outside (mobile) ── */
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 768) {
+        if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+          sidebar.classList.remove('open');
+        }
+      }
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+
+</body>
+</html>

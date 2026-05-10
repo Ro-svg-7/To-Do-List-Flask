@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Boolean, select
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_login import LoginManager, UserMixin, Login_user
+from flask_login import LoginManager, UserMixin
 
 app = Flask(__name__)
 app.secret_key = 'my-secret-keyy'
@@ -20,7 +20,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite3'
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
-class Users(db.Model):
+class Users(db.Model, UserMixin):
     def __init__(self, email, name, password):
         self.email = email
         self.name = name
@@ -67,6 +67,12 @@ class Task(db.Model):
     workspace = relationship("Workspace", back_populates="tasks")
     user = relationship("Users", back_populates="tasks")
 
+@login_manager.user_loader
+def load_user(user_id):
+     return db.session.execute(
+          db.select(Users).where(Users.id == user_id)
+     ).scalar()
+
 with app.app_context():
     db.create_all()
 
@@ -77,10 +83,6 @@ def homepage():
 @app.route('/workspace')
 def workspace():
      return "workspace"
-
-@app.route('/login')
-def login():
-        return render_template('login.html')
 
 @app.route('/register', methods=["GET", "POST"])
 def register():
@@ -95,7 +97,7 @@ def register():
 
             if existing_user:
                 flash("User already exists. Please log in instead.")
-                return redirect(url_for('Login'))
+                return redirect(url_for('login'))
     
             hashed_password = generate_password_hash(password)
 
@@ -109,9 +111,29 @@ def register():
             return redirect(url_for('homepage'))
         return render_template('register.html')
 
-@app.route('/new-day')
-def new_day():
-        return render_template('new-day.html')
+@app.route('/login', methods=["POST", "GET"])
+def login():
+        if request.method == "POST":
+            email = request.form.get("email", "")
+            password = request.form.get("password", "")
+            
+            user = db.session.execute(
+                 select(Users).where(Users.email == email)
+            ).scalar()
+
+            if not user:
+                flash("User Not Found","error")
+                return redirect(url_for('register'))
+            
+            if not check_password_hash(user.password, password):
+                 flash("Wrong Password", "error")
+                 return redirect(url_for('login'))
+        
+        return render_template('login.html')
+
+@app.route('/new-task')
+def new_task():
+        return render_template('new-task.html')
 
 @app.route('/new-workspace')
 def new_workspace():

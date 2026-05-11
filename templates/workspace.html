@@ -43,10 +43,10 @@
         <div class="workspace-card-footer">
           <span><i class="ti ti-calendar-event"></i> Active</span>
           <div style="display:flex; gap:6px;">
-            <a href="#" class="btn btn-secondary btn-sm">
+            <a href="{{ url_for('workspace_detail', workspace_id=workspace.id) }}" class="btn btn-secondary btn-sm">
               <i class="ti ti-eye"></i> View
             </a>
-            <a href="#" class="btn btn-danger btn-sm">
+            <a href="{{ url_for('delete_workspace', workspace_id=workspace.id) }}" class="btn btn-danger btn-sm">
               <i class="ti ti-trash"></i>
             </a>
           </div>

@@ -82,7 +82,7 @@ class Task(db.Model):
 @login_manager.user_loader
 def load_user(user_id):
      return db.session.execute(
-          db.select(User).where(User.id == user_id)
+          db.select(User).where(User.id == int(user_id))
      ).scalar()
 
 with app.app_context():
@@ -94,8 +94,30 @@ def get_user_workspaces():
     ).scalars().all()
 
 @app.route('/')
+@login_required
 def homepage():
-     return render_template('index.html')
+    tasks = current_user.tasks
+    workspaces = current_user.workspaces
+    total_tasks = len(tasks)
+
+    completed_tasks = len(
+         [task for task in tasks if task.status == "completed"]
+    )
+    pending_tasks = len(
+         [task for task in tasks if task.status == "pending"]
+    )
+
+    recent_tasks = sorted(
+         tasks,
+         key=lambda task: task.deadline
+    )[:3]
+
+    return render_template('index.html',
+                           total_tasks=total_tasks,
+                           completed_tasks=completed_tasks,
+                           pending_tasks=pending_tasks,
+                           recent_tasks=recent_tasks,
+                           workspaces=workspaces)
 
 @app.route('/workspace', methods=["GET","POST"])
 @login_required
@@ -104,12 +126,12 @@ def workspace():
         name = request.form.get("name","")
         description = request.form.get("description", "")
 
-        if not name and not description:
+        if not name or not description:
             flash("Please fill all the required fields", "danger")
             return redirect(url_for('new_workspace'))
         
         user = current_user
-        workspace = Workspace(name=name, description=description, user=current_user) #type:ignore
+        workspace = Workspace(name=name, description=description, user=user) #type:ignore
         db.session.add(workspace)
         db.session.commit()
         flash("Workspace created successfully", "success")
@@ -176,6 +198,7 @@ def logout():
      return redirect(url_for('login'))
 
 @app.route('/new-task', methods=["GET","POST"])
+@login_required
 def new_task():
         workspaces = get_user_workspaces()
         if request.method == "POST":
@@ -204,7 +227,7 @@ def new_task():
 
             flash("Task created successfully","success")
             return redirect(url_for('homepage'))
-        return render_template('new-task.html', workspaces=workspaces)
+        return render_template('new-task.html')
 
 @app.route('/new-workspace', methods=["GET","POST"])
 @login_required

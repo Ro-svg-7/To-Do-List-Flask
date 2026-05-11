@@ -56,6 +56,13 @@ class Workspace(db.Model):
     tasks = relationship("Task", back_populates="workspace", cascade="all, delete")
 
 class Task(db.Model):
+    def __init__(self, title:str, description:str, deadline:datetime, priority:int, workspace_id:int, user_id:int):
+        self.title = title
+        self.description = description
+        self.deadline = deadline
+        self.priority = priority
+        self.workspace_id = workspace_id
+        self.user_id = user_id
     __tablename__ = 'tasks'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(250), nullable=False)
@@ -81,6 +88,11 @@ def load_user(user_id):
 with app.app_context():
     db.create_all()
 
+def get_user_workspaces():
+    return db.session.execute(
+         select(Workspace).where(Workspace.user_id == current_user.id)
+    ).scalars().all()
+
 @app.route('/')
 def homepage():
      return render_template('index.html')
@@ -92,8 +104,8 @@ def workspace():
         name = request.form.get("name","")
         description = request.form.get("description", "")
 
-        if not name:
-            flash("Workspace name is required", "error")
+        if not name and not description:
+            flash("Please fill all the required fields", "danger")
             return redirect(url_for('new_workspace'))
         
         user = current_user
@@ -163,9 +175,36 @@ def logout():
      logout_user()
      return redirect(url_for('login'))
 
-@app.route('/new-task')
+@app.route('/new-task', methods=["GET","POST"])
 def new_task():
-        return render_template('new-task.html')
+        workspaces = get_user_workspaces()
+        if request.method == "POST":
+            title = request.form.get("title", "")
+            description = request.form.get("description", "")
+            deadline_str = request.form.get("deadline", "")
+            priority = int(request.form.get("priority", 0))
+            workspace_id = request.form.get("workspace_id")
+
+            if not title or not deadline_str or not workspace_id:
+                flash("Please fill in all the required fields", "danger")
+                return redirect(url_for('new-task', workspaces=workspaces))
+            
+            deadline = datetime.strptime(deadline_str, "%Y-%m-%d")
+
+            new_task = Task(
+                title=title,
+                description=description,
+                deadline=deadline,
+                priority=priority,
+                workspace_id=workspace_id, #type:ignore
+                user_id=current_user.id  
+            )
+            db.session.add(new_task)
+            db.session.commit()
+
+            flash("Task created successfully","success")
+            return redirect(url_for('homepage'))
+        return render_template('new-task.html', workspaces=workspaces)
 
 @app.route('/new-workspace', methods=["GET","POST"])
 @login_required

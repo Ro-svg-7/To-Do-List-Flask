@@ -119,7 +119,7 @@
         <div class="input-icon-wrap">
           <i class="ti ti-folders input-icon"></i>
           <select class="form-control form-control--icon" id="workspace_id" name="workspace_id" required>
-            <option value="" disabled selected>Select a workspace…</option>
+            <option value=""  selected>Select a workspace…</option>
             {% for workspace in workspaces %}
               <option value="{{ workspace.id }}">{{ workspace.name }}</option>
             {% endfor %}

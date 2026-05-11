@@ -141,6 +141,45 @@ def workspace():
 
     return render_template('workspace.html', workspaces=workspaces)
 
+@app.route('/workspace/<int:workspace_id>')
+@login_required
+def workspace_detail(workspace_id):
+   
+    workspace = db.get_or_404(Workspace, workspace_id)
+        
+    if workspace.user_id != current_user.id:
+        flash("You do not have access to this workspace", "danger")
+        return redirect(url_for('workspace'))
+        
+    tasks = workspace.tasks
+
+    total_tasks = len(tasks)
+    completed_tasks = len([task for task in tasks if task.status == "completed"])
+    pending_tasks  = len([task for task in tasks if task.status == "pending"])
+
+    tasks= sorted(
+        workspace.tasks,
+        key=lambda task:task.deadline
+    )
+    return render_template('workspace-detail.html', workspace=workspace, tasks=tasks, total_tasks=total_tasks, completed_tasks=completed_tasks, pending_tasks=pending_tasks,
+                           )
+@app.route('/complete-task/<int:workspace_id>', methods=["POST"])
+@login_required
+def complete_task(task_id):
+    task = db.get_or_404(Task, task_id)
+
+    if task.user_id != current_user.id:
+        flash("You do not have permission to update this task.", "danger")
+        return redirect(url_for('workspace'))
+    
+    task.status = "completed" if task.status == "pending" else "pending"
+    db.session.commit()
+
+    referrer = request.referrer
+    if referrer:
+        return redirect(referrer)
+    return redirect(url_for('homepage'))
+
 @app.route('/register', methods=["GET", "POST"])
 def register():
         if request.method == "POST":
@@ -205,7 +244,7 @@ def new_task():
             title = request.form.get("title", "")
             description = request.form.get("description", "")
             deadline_str = request.form.get("deadline", "")
-            priority = int(request.form.get("priority", 0))
+            priority = int(request.form.get("priority") or 1)
             workspace_id = request.form.get("workspace_id")
 
             if not title or not deadline_str or not workspace_id:
@@ -227,7 +266,60 @@ def new_task():
 
             flash("Task created successfully","success")
             return redirect(url_for('homepage'))
-        return render_template('new-task.html')
+        return render_template('new-task.html', workspaces=workspaces)
+
+@app.route('/delete-task/<int:task_id>', methods=["POST"])
+@login_required
+def delete_task(task_id):
+    task = db.get_or_404(Task, task_id)
+
+    if task.user_id != current_user.id:
+        flash("You don't have permission to delete that task.", "danger")
+        return redirect(url_for('workspace'))
+    
+    workspace_id = task.workspace_id
+    db.session.delete(task)
+    db.session.commit()
+
+    flash("Task deleted successfully", "success")
+
+    return redirect(url_for("workspace_detail", workspace_id=workspace_id))
+
+@app.route("/edit-task/<int:task_id>", methods=["GET","POST"])
+@login_required
+def edit_task(task_id):
+    task = db.get_or_404(Task, task_id)
+
+    if task.user_id != current_user.id:
+        flash("You don't have permission to edit this task.", "danger")
+        return redirect(url_for('workspace'))
+    
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description","").strip()
+        deadline_str = request.form.get("deadline", "")
+        priority = int(request.form.get("priority",1))
+        status = request.form.get("status", "pending")
+
+        if not title or not deadline_str:
+            flash("Title and deadline are required", "danger")
+            return redirect(url_for('workspace_detail', workspace_id=task.workspace_id))
+        
+        task.title = title
+        task.description=description
+        task.deadline=datetime.strptime(deadline_str, "%Y-%m-%d")
+        task.priority=priority
+        task.status=status
+
+        db.session.commit()
+
+        flash("Task Updated Successfully.", "success")
+        return redirect(
+            url_for(
+                'workspace_detail', workspace_id=task.workspace_id
+            )
+        )
+    return render_template('edit-task.html', task=task)
 
 @app.route('/new-workspace', methods=["GET","POST"])
 @login_required
@@ -253,6 +345,21 @@ def new_workspace():
         return redirect(url_for('workspace'))   
 
     return render_template('new-workspace.html')
+
+@app.route('/delete/<int:workspace_id>', methods=["POST"])
+@login_required
+def delete_workspace(workspace_id):
+    workspace = db.get_or_404(Workspace, workspace_id)
+
+    if workspace.user_id != current_user.id:
+        flash("You don't have permission to delete this workspace.","danger")
+        return redirect(url_for('workspace'))
+    
+    db.session.delete(workspace)
+    db.session.commit()
+    flash(f"Workspace {workspace.name} deleted successfully.", "success")
+
+    return redirect(url_for('workspace'))
 
 if __name__ == "__main__":
       app.run(debug=True)

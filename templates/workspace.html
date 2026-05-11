@@ -76,3 +76,16 @@
 {% endif %}
 
 {% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmDeleteWorkspace(workspaceId, workspaceName) {
+    const confirmed = confirm(
+      `Delete "${workspaceName}"?\n\nAll tasks inside it will be permanently removed. This cannot be undone.`
+    );
+    if (confirmed) {
+      document.getElementById('deleteWsForm-' + workspaceId).submit();
+    }
+  }
+</script>
+{% endblock %}

@@ -80,15 +80,17 @@
     {% for task in recent_tasks%}
     <div class="task-item">
       <div class="task-item-left">
-        {% if task.status == "completed" %}
-        <button class="task-check task-check--done" aria-label="Completed">
-          <i class="ti ti-circle-check"></i>
-        </button>
-        {% else %}
-        <button class="task-check">
-          <i class="ti ti-circle"></i>
-        </button>
-        {% endif %}
+        <form method="POST" action="{{ url_for('complete_task', task_id=task.id) }}">
+          {% if task.status == "completed" %}
+          <button class="task-check task-check--done" aria-label="Completed">
+            <i class="ti ti-circle-check"></i>
+          </button>
+          {% else %}
+          <button class="task-check">
+            <i class="ti ti-circle"></i>
+          </button>
+          {% endif %}
+        </form>
       </div>
       <div class="task-item-body">
         <p class="task-item-title

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Task — TaskFlow{% endblock %}
+{% block page_title %}Edit Task{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h2 class="page-header-title">Edit Task</h2>
+    <p class="page-header-sub">Update the details for "{{ task.title }}".</p>
+  </div>
+  <a href="{{ url_for('workspace_detail', workspace_id=task.workspace_id) }}"
+     class="btn btn-secondary">
+    <i class="ti ti-arrow-left"></i> Back
+  </a>
+</div>
+
+<section class="card" style="max-width:640px;">
+
+  <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}">
+
+    <!-- Title -->
+    <div class="form-group">
+      <label class="form-label" for="title">Task Title <span class="required">*</span></label>
+      <input class="form-input"
+             type="text"
+             id="title"
+             name="title"
+             value="{{ task.title }}"
+             required />
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-input form-textarea"
+                id="description"
+                name="description"
+                rows="3">{{ task.description or '' }}</textarea>
+    </div>
+
+    <!-- Deadline -->
+    <div class="form-group">
+      <label class="form-label" for="deadline">Deadline <span class="required">*</span></label>
+      <input class="form-input"
+             type="date"
+             id="deadline"
+             name="deadline"
+             value="{{ task.deadline.strftime('%Y-%m-%d') }}"
+             required />
+    </div>
+
+    <!-- Priority -->
+    <div class="form-group">
+      <label class="form-label" for="priority">Priority</label>
+      <select class="form-input form-select" id="priority" name="priority">
+        <option value="1" {% if task.priority == 1 %}selected{% endif %}>Low</option>
+        <option value="2" {% if task.priority == 2 %}selected{% endif %}>Medium</option>
+        <option value="3" {% if task.priority == 3 %}selected{% endif %}>High</option>
+      </select>
+    </div>
+
+    <!-- Status -->
+    <div class="form-group">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-input form-select" id="status" name="status">
+        <option value="pending"     {% if task.status == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="in-progress" {% if task.status == 'in-progress' %}selected{% endif %}>In Progress</option>
+        <option value="completed"   {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:1.5rem;">
+      <button type="submit" class="btn btn-primary">
+        <i class="ti ti-device-floppy"></i> Save Changes
+      </button>
+      <a href="{{ url_for('workspace_detail', workspace_id=task.workspace_id) }}"
+         class="btn btn-secondary">
+        Cancel
+      </a>
+    </div>
+
+  </form>
+
+</section>
+
+{% endblock %}
